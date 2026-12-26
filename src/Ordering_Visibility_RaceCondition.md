@@ -13,7 +13,9 @@ A useful rule is that synchronization creates a **happens-before** relationship:
 - All actions before the synchronization point are visible to actions after it.
 - Their relative order is preserved across threads.
 
-Ordering can be controlled with synchronization, locks, `volatile`, or concurrency utilities.
+### How to ensure ordering
+
+Use a happens-before mechanism when one operation must happen before another thread acts on its result. For example, a `volatile` write happens-before a later read of the same variable:
 
 ```java
 private volatile boolean ready = false;
@@ -32,13 +34,17 @@ System.out.println(result); // Guaranteed to see 42
 
 In this example, writing `ready` after `result` and reading `ready` in another thread establishes a happens-before relationship.
 
+You can also use the same monitor in both threads: release of a lock happens-before a later acquisition of that lock. This is useful when several related values must be published together. Avoid relying on thread timing or `Thread.sleep()` to enforce ordering.
+
 ## 2. Visibility
 
 **Visibility** means whether a thread can observe a value written by another thread.
 
 A thread may read a value from a local CPU cache or register instead of the latest value in main memory. This can cause a thread to continue using stale data even after another thread updates the shared variable.
 
-The `volatile` keyword makes reads and writes to a variable visible to all threads and prevents the variable itself from being cached in an inconsistent way.
+### How to ensure visibility
+
+Declare a shared flag `volatile` when one thread writes it and another reads it. The worker will observe the updated value:
 
 ```java
 private volatile boolean running = true;
@@ -55,15 +61,18 @@ running = false;
 
 Without `volatile`, the worker might keep seeing `running == true` and continue indefinitely. `volatile` helps with visibility, but it does not make compound operations such as `count++` atomic.
 
-Visibility can also be provided by synchronization:
+For multiple related fields, use the same lock for both the write and the read. Releasing a monitor makes preceding writes visible to a thread that subsequently acquires that monitor:
 
 ```java
+private final Object lock = new Object();
+private boolean running = true;
+
+// Writer
 synchronized (lock) {
     running = false;
 }
-```
 
-```java
+// Reader
 synchronized (lock) {
     boolean currentValue = running;
 }
@@ -114,7 +123,9 @@ t2.join();
 // The expected result is 20,000, but a race condition may produce a smaller value.
 ```
 
-The code that accesses a shared resource is called a **critical section**. Protect it so that only one thread can execute it at a time.
+### How to prevent race conditions
+
+The code that accesses a shared resource is called a **critical section**. Protect it so that only one thread can execute it at a time. For example, make the increment operation synchronized:
 
 ```java
 class Counter {
@@ -130,7 +141,7 @@ class Counter {
 }
 ```
 
-Alternatives include `synchronized` blocks, `Lock` implementations, and atomic classes such as `AtomicInteger`.
+Alternatives include `synchronized` blocks, `Lock` implementations, and atomic classes such as `AtomicInteger`. Use an atomic class for simple independent updates:
 
 ```java
 AtomicInteger count = new AtomicInteger();
