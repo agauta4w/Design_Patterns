@@ -80,6 +80,8 @@ public class Th03 {
            1. User Thread
            2. Daemon Thread
 
+          -- Daemon Threads stops immediately once main thread is completed.
+          -- Garbage collection -- daemon thread based
 
          */
 
@@ -89,6 +91,7 @@ public class Th03 {
             }
         });
 
+        t6.setDaemon(true);
         t6.start();
     }
 }
