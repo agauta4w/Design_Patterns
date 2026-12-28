@@ -13,7 +13,18 @@ public class SelectionSort {
         System.out.println(Arrays.toString(arr));
 
     }
+    static int[] saelectionSort(int[] arr) {
 
+        for (int i = 0; i < arr.length - 1; i++) {
+
+            int last = arr.length - i - 1;
+            int maxIndex = getMaxIndex(arr, 0, last + 1);
+
+            swap(arr, maxIndex, last);
+        }
+
+        return arr;
+    }
     static  void selectionSort(int[] arr) {
 
         for(int i =0; i < arr.length; i++){
