@@ -27,11 +27,11 @@ public class RaceCondition   {
         Counter c1 = new Counter();
 
         Thread t1 = new Thread(() ->
-        {for(int i =0; i <=10000 ; i++){
+        {for(int i =1; i <=10000 ; i++){
             c1.increment();
         }
         });
-        Thread t2 = new Thread(()-> {for(int i =0; i <=10000 ; i++){
+        Thread t2 = new Thread(()-> {for(int i =1; i <=10000 ; i++){
             c1.increment();
         }
         });
