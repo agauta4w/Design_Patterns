@@ -8,6 +8,7 @@ public class Test {
     public static void main(String[] args) throws InterruptedException{
 
         Test test = new Test();
+        Test test2 = new Test();
         Thread t1 = new Thread(
                 () -> {
                     try {
@@ -21,7 +22,7 @@ public class Test {
         Thread t2 = new Thread(
                 () -> {
                     try {
-                        test.m2();
+                        test2.m2();
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
@@ -37,8 +38,8 @@ public class Test {
 
         try{
             Thread.sleep(2000);
-        } catch (Exception e){
-        };
+        } catch (Exception _){
+        }
         System.out.println("Exited m1 :");
     }
 
@@ -47,8 +48,8 @@ public class Test {
 
         try{
             Thread.sleep(2000);
-        } catch (Exception e){
-        };
+        } catch (Exception _){
+        }
         System.out.println("Exited m2 :");
     }
 }
